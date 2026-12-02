@@ -1,4 +1,4 @@
-FROM python:3.14.2-alpine AS base
+FROM python:3.14.10-alpine AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
