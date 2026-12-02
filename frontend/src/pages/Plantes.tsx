@@ -24,7 +24,6 @@ const Plantes: React.FC = () => {
 
   useEffect(() => {
     if (query.length < 1) {
-      setResults([]);
       return;
     }
 
@@ -76,7 +75,11 @@ const Plantes: React.FC = () => {
         type="text"
         placeholder="Rechercher une plante…"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          // Cleared here rather than in the effect, which would render twice.
+          if (e.target.value.length < 1) setResults([]);
+        }}
         autoFocus
       />
       {loading && <Status>Recherche…</Status>}
