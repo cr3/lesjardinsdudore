@@ -1,6 +1,5 @@
 """Service fixtures."""
 
-import sys
 from functools import partial
 from pathlib import Path
 
@@ -18,13 +17,9 @@ def project():
 @pytest.fixture(scope="session")
 def env_vars(project):
     """Environment variables for the services."""
-    v = sys.version_info
-    python_version = f"{v.major}.{v.minor}.{v.micro}"
-
     return {
         "COMPOSE_PROJECT_NAME": project,
         "NC_PASSWORD": "test",
-        "PYTHON_VERSION": python_version,
     }
 
 
