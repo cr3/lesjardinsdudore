@@ -106,5 +106,18 @@ http {
     }
     {% endfor %}
 
+    server {
+        listen 8080;
+
+        location = /nginx_status {
+            stub_status on;
+            access_log off;
+        }
+
+        location / {
+            return 404;
+        }
+    }
+
     include /etc/nginx/conf.d/*.conf;
 }
