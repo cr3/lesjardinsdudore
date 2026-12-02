@@ -1,30 +1,19 @@
 """Service fixtures."""
 
-import sys
+import os
 from functools import partial
-from pathlib import Path
 
 import pytest
+from pytest_xdocker.compose import ComposeServer
 
 from lesjardinsdudore.http import HTTPSession
-from lesjardinsdudore.testing.compose import ComposeServer
 
 
 @pytest.fixture(scope="session")
-def project():
-    return "test"
-
-
-@pytest.fixture(scope="session")
-def env_vars(project):
+def env_vars():
     """Environment variables for the services."""
-    v = sys.version_info
-    python_version = f"{v.major}.{v.minor}.{v.micro}"
-
     return {
-        "COMPOSE_PROJECT_NAME": project,
         "NC_PASSWORD": "test",
-        "PYTHON_VERSION": python_version,
     }
 
 
@@ -42,31 +31,21 @@ def env_file(env_vars, request):
     return env_file
 
 
-@pytest.fixture(scope="session")
-def compose_files(request):
-    directory = Path(request.config.rootdir)
-    filenames = ["docker-compose.yml", "compose.yaml", "compose.yml"]
-    while True:
-        for filename in filenames:
-            path = directory / filename
-            if path.exists():
-                all_files = directory.glob(f"{path.stem}.*")
-                ordered_files = sorted(all_files, key=lambda p: len(p.name))
-                return list(ordered_files)
-
-        if directory == directory.parent:
-            raise FileNotFoundError("Docker compose file not found")
-
-        directory = directory.parent
+def compose_files(root, env=os.environ):
+    """Compose files to build from source, or for the prebuilt images tagged IMAGE_TAG."""
+    names = ["compose.yml", "compose.test.yml"]
+    if not env.get("IMAGE_TAG"):
+        names.append("compose.dev.yml")
+    return [root / name for name in names]
 
 
 @pytest.fixture(scope="session")
-def compose_server(project, env_file, compose_files, process):
+def compose_server(env_file, process, request):
+    """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
     return partial(
         ComposeServer,
-        project=project,
         env_file=env_file,
-        compose_files=compose_files,
+        compose_files=compose_files(request.config.rootpath.parent),
         process=process,
     )
 

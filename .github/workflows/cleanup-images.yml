@@ -1,0 +1,48 @@
+name: cleanup-images
+
+# Weekly, it deletes the old images the images job of test.yml pushed: every
+# run, pull requests included, pushes a :<sha> tag per image. Keeps buildcache,
+# the 10 newest tagged images and anything from the last 30 days, so recent
+# commits can be redeployed. Pull requests that change this file only get a
+# dry run.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/cleanup-images.yml
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_FILE: compose.yml:compose.test.yml:compose.dev.yml
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The packages of the images the images job builds.
+      - name: List packages
+        id: packages
+        run: |
+          packages=$(docker compose config --format json | jq -r '[.services[] | select(.build) | .image | sub("^ghcr.io/[^/]+/"; "") | sub(":[^:/]+$"; "")] | unique | join(",")')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+      # Deleting an image deletes its platform and attestation children,
+      # and keeping one keeps them.
+      - name: Delete old images
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          packages: ${{ steps.packages.outputs.packages }}
+          exclude-tags: buildcache
+          keep-n-tagged: 10
+          delete-untagged: true
+          older-than: 30 days
+          validate: true
+          dry-run: ${{ github.event_name == 'pull_request' }}

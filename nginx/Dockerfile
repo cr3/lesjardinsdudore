@@ -1,4 +1,6 @@
 FROM alpine:3.24
+# Links the ghcr package to the repository.
+LABEL org.opencontainers.image.source=https://github.com/cr3/lesjardinsdudore
 
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 
