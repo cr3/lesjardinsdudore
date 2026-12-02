@@ -31,17 +31,21 @@ def env_file(env_vars, request):
     return env_file
 
 
+def compose_files(root, env=os.environ):
+    """Compose files to build from source, or for the prebuilt images tagged IMAGE_TAG."""
+    names = ["compose.yml", "compose.test.yml"]
+    if not env.get("IMAGE_TAG"):
+        names.append("compose.dev.yml")
+    return [root / name for name in names]
+
+
 @pytest.fixture(scope="session")
 def compose_server(env_file, process, request):
     """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
-    root = request.config.rootpath.parent
-    names = ["compose.yml", "compose.test.yml"]
-    if not os.environ.get("IMAGE_TAG"):
-        names.append("compose.dev.yml")
     return partial(
         ComposeServer,
         env_file=env_file,
-        compose_files=[root / name for name in names],
+        compose_files=compose_files(request.config.rootpath.parent),
         process=process,
     )
 
