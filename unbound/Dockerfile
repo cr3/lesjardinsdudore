@@ -1,4 +1,6 @@
 FROM alpinelinux/unbound
+# Links the ghcr package to the repository.
+LABEL org.opencontainers.image.source=https://github.com/cr3/lesjardinsdudore
 
 RUN apk add --update --no-cache \
   curl \

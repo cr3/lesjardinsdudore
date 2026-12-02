@@ -1,37 +1,53 @@
-name: lesjardinsdudore
-include:
-  - path: ./taracert/compose.dev.yml
+# Development overrides on top of compose.test.yml: builds the images from
+# source and reloads the Python services on change. CI builds with it too.
+# The submodules' Dockerfiles can't carry the label that links the ghcr
+# package to this repository, so the builds add it.
+x-source-label: &source-label
+  org.opencontainers.image.source: https://github.com/cr3/lesjardinsdudore
+name: lesjardinsdudore-test
+
 services:
   api:
+    build: backend
     volumes:
       - ./backend/lesjardinsdudore:/app/lesjardinsdudore
     command: >
       uvicorn --host=0.0.0.0 --port=80 lesjardinsdudore.api:app --log-config=/app/log-config.dev.yaml --reload
 
   biodynamics:
+    build:
+      context: biodynamics
+      labels: *source-label
     volumes:
       - ./biodynamics/biodynamics:/app/biodynamics
     command: >
       biodynamics-web --host=0.0.0.0 --port=80 --reload
 
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+
+  nginx:
+    build: nginx
+
   permaculture:
+    build:
+      context: permaculture
+      labels: *source-label
     volumes:
       - ./permaculture/permaculture:/app/permaculture
     command: >
       permaculture-web --host=0.0.0.0 --port=80 --reload
 
   permaculture-init:
-    volumes:
-      - ./permaculture/tests/integration/fixtures:/fixtures:ro
-    environment:
-      PERMACULTURE_LOCAL_PATH: /fixtures/plants.json
-    command: >
-      sh -c "permaculture --ingestor=local ingest; echo Ready"
+    build:
+      context: permaculture
+      labels: *source-label
+
+  samba:
+    build: samba
 
   unbound:
-    healthcheck:
-      test: [ "CMD-SHELL", "exit 0" ]
-      start_period: 0s
-      interval: 1s
-      timeout: 1s
-      retries: 1
+    build: unbound

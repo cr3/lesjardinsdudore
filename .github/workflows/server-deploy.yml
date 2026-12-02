@@ -1,0 +1,32 @@
+name: server-deploy
+
+# Called by test.yml after the tests pass on main. Deploys the commit, whose
+# images build-images pushed to ghcr, by checking it out on the server over
+# SSH and running make deploy. Like taradix/.github's server-deploy, which
+# can't be called from outside taradix since it inherits the secrets.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency: server-deploy-${{ github.repository }}
+
+jobs:
+  # Manual runs redeploy the branch head. Roll back with git revert.
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          command_timeout: 30m
+          script: |
+            set -eu
+            cd "${{ secrets.WORK_DIR }}"
+            git fetch origin
+            git checkout --detach "${{ github.sha }}"
+            git submodule update --init --recursive
+            make deploy
