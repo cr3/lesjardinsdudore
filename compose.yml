@@ -62,7 +62,6 @@ services:
       permaculture:
         condition: service_healthy
     volumes:
-      - certbot-www:/web:ro
       - certbot-certs:/etc/letsencrypt:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:z
     environment:
