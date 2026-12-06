@@ -46,18 +46,12 @@ access_log /var/log/nginx/access.log;
 absolute_redirect off;
 root /web;
 
-# If behind reverse proxy, forwards the correct IP
-set_real_ip_from 10.0.0.0/8;
-set_real_ip_from 172.16.0.0/12;
-set_real_ip_from 192.168.0.0/16;
-set_real_ip_from fc00::/7;
-{% if not TRUSTED_NETWORK %}
-real_ip_header X-Forwarded-For;
-{% else %}
-set_real_ip_from {{ TRUSTED_NETWORK }};
+# The client address from the PROXY protocol header of the 8443 listener,
+# only when the connection comes from a trusted proxy.
+{% for proxy in NGINX_TRUSTED_PROXIES %}
+set_real_ip_from {{ proxy }};
+{% endfor %}
 real_ip_header proxy_protocol;
-{% endif %}
-real_ip_recursive on;
 
 resolver 127.0.0.11 valid=10s;
 

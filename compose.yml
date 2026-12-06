@@ -68,6 +68,10 @@ services:
       SERVER_HOSTNAME: ${SERVER_HOSTNAME}
       ADDITIONAL_SERVER_NAMES: ${ADDITIONAL_SERVER_NAMES:-}
       IPV4_NETWORK: ${IPV4_NETWORK:-172.22.1}
+      # Addresses or CIDRs, separated by spaces or commas, of the proxies
+      # trusted to send the client address on port 8443 with the PROXY
+      # protocol, like taramux at 172.22.3.239. Empty trusts none.
+      NGINX_TRUSTED_PROXIES: ${NGINX_TRUSTED_PROXIES:-}
     networks:
       default:
         ipv4_address: ${IPV4_NETWORK:-172.22.1}.240

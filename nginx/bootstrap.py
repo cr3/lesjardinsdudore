@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 from pathlib import Path
 from textwrap import dedent
@@ -30,7 +31,7 @@ def prepare_template_vars(environ):
 
     template_vars = {
         "IPV4_NETWORK": ipv4_network,
-        "TRUSTED_NETWORK": environ.get("TRUSTED_NETWORK", False),
+        "NGINX_TRUSTED_PROXIES": [item for item in re.split(r"[\s,]+", environ.get("NGINX_TRUSTED_PROXIES", "")) if item],
         "SERVER_HOSTNAME": environ.get("SERVER_HOSTNAME", ""),
         "ADDITIONAL_SERVER_NAMES": [item.strip() for item in additional_server_names.split(",") if item.strip()],
     }

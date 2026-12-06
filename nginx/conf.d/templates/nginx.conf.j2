@@ -63,6 +63,9 @@ http {
     server {
         listen 443 ssl;
         listen [::]:443 ssl;
+        # For a TCP proxy in front, which sends the PROXY protocol header.
+        listen 8443 ssl proxy_protocol;
+        listen [::]:8443 ssl proxy_protocol;
 
         http2 on;
 
@@ -79,6 +82,9 @@ http {
     server {
         listen 443 ssl;
         listen [::]:443 ssl;
+        # For a TCP proxy in front, which sends the PROXY protocol header.
+        listen 8443 ssl proxy_protocol;
+        listen [::]:8443 ssl proxy_protocol;
 
         http2 on;
 
@@ -95,6 +101,9 @@ http {
     server {
         listen 443 ssl;
         listen [::]:443 ssl;
+        # For a TCP proxy in front, which sends the PROXY protocol header.
+        listen 8443 ssl proxy_protocol;
+        listen [::]:8443 ssl proxy_protocol;
 
         http2 on;
 
