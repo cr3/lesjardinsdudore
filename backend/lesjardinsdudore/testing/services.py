@@ -13,8 +13,6 @@ from lesjardinsdudore.http import HTTPSession
 def env_vars():
     """Environment variables for the services."""
     return {
-        # The fixed addresses of nginx and unbound must be in the subnet.
-        "IPV4_NETWORK": "172.22.3",
         "NC_PASSWORD": "test",
         "SERVER_HOSTNAME": "localhost",
     }

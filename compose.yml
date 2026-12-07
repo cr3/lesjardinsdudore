@@ -72,7 +72,7 @@ services:
       NGINX_TRUSTED_PROXIES: ${NGINX_TRUSTED_PROXIES:-}
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
+        ipv4_address: ${IPV4_NETWORK:-172.22.3}.240
         aliases:
           - lesjardinsdudore-nginx
     restart: always
@@ -132,7 +132,7 @@ services:
       - '${PI_HOLE_PORT:-8888}:80/tcp'
     restart: always
     dns:
-      - ${IPV4_NETWORK:-172.22.1}.254
+      - ${IPV4_NETWORK:-172.22.3}.254
 
   samba:
     image: ghcr.io/cr3/lesjardinsdudore-samba:${IMAGE_TAG:-dev}
@@ -158,7 +158,7 @@ services:
       - ./unbound/unbound.conf:/etc/unbound/unbound.conf:ro,Z
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.254
+        ipv4_address: ${IPV4_NETWORK:-172.22.3}.254
         aliases:
           - lesjardinsdudore-unbound
     restart: always
