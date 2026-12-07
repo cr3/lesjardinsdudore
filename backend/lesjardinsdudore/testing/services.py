@@ -14,6 +14,7 @@ def env_vars():
     """Environment variables for the services."""
     return {
         "NC_PASSWORD": "test",
+        "SERVER_HOSTNAME": "localhost",
     }
 
 
@@ -76,6 +77,22 @@ def biodynamics_service(compose_server):
 def biodynamics_session(biodynamics_service):
     """Biodynamics HTTP session to the service fixture."""
     return HTTPSession(f"http://{biodynamics_service.ip}/")
+
+
+@pytest.fixture(scope="session")
+def nginx_service(compose_server):
+    """Nginx service fixture."""
+    server = compose_server("start worker process")
+    with server.run("nginx") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
+def nginx_session(nginx_service):
+    """Nginx HTTP session to the service fixture, over the self-signed dev cert."""
+    session = HTTPSession(f"https://{nginx_service.ip}/")
+    session.verify = False
+    return session
 
 
 @pytest.fixture(scope="session")
