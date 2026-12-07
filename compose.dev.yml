@@ -29,9 +29,6 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-}
 
-  nginx:
-    build: nginx
-
   permaculture:
     build:
       context: permaculture

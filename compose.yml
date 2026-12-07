@@ -49,7 +49,7 @@ services:
     restart: always
 
   nginx:
-    image: ghcr.io/cr3/lesjardinsdudore-nginx:${IMAGE_TAG:-dev}
+    image: nginx:1.31.10-alpine
     depends_on:
       certbot:
         condition: service_healthy
@@ -63,11 +63,9 @@ services:
         condition: service_healthy
     volumes:
       - certbot-certs:/etc/letsencrypt:ro
-      - ./nginx/conf.d/:/etc/nginx/conf.d/:z
+      - ./nginx/conf.d/:/etc/nginx/conf.d/:ro,z
+      - ./nginx/docker-entrypoint.d/40-trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro,z
     environment:
-      SERVER_HOSTNAME: ${SERVER_HOSTNAME}
-      ADDITIONAL_SERVER_NAMES: ${ADDITIONAL_SERVER_NAMES:-}
-      IPV4_NETWORK: ${IPV4_NETWORK:-172.22.1}
       # Addresses or CIDRs, separated by spaces or commas, of the proxies
       # trusted to send the client address on port 8443 with the PROXY
       # protocol, like taramux at 172.22.3.239. Empty trusts none.
