@@ -13,6 +13,7 @@ from lesjardinsdudore.http import HTTPSession
 def env_vars():
     """Environment variables for the services."""
     return {
+        "CERT_SELF_SIGNED": "1",
         "NC_PASSWORD": "test",
         "SERVER_HOSTNAME": "localhost",
     }

@@ -1,9 +1,6 @@
 # Test overrides of compose.yml, for the images under test (IMAGE_TAG).
 name: lesjardinsdudore-test
 
-include:
-  - path: ./taracert/compose.dev.yml
-
 services:
   permaculture-init:
     volumes:
