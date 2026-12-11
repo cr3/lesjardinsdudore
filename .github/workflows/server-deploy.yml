@@ -1,8 +1,8 @@
 name: server-deploy
 
 # Called by test.yml after the tests pass on main. Deploys the commit, whose
-# images build-images pushed to ghcr, by checking it out on the server over
-# SSH and running make deploy.
+# images build-images pushed to ghcr, by sending its SHA over SSH to the key's
+# forced command, taradix/.github scripts/deploy.
 on:
   workflow_call:
   workflow_dispatch:
@@ -22,10 +22,4 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           command_timeout: 30m
-          script: |
-            set -eu
-            cd "${{ secrets.WORK_DIR }}"
-            git fetch origin
-            git checkout --detach "${{ github.sha }}"
-            git submodule update --init --recursive
-            make deploy
+          script: ${{ github.sha }}
