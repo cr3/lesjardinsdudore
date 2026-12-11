@@ -1,9 +1,9 @@
 [submodule "permaculture"]
 	path = permaculture
-	url = git@github.com:cr3/permaculture.git
+	url = https://github.com/cr3/permaculture.git
 [submodule "biodynamics"]
 	path = biodynamics
-	url = git@github.com:cr3/biodynamics.git
+	url = https://github.com/cr3/biodynamics.git
 [submodule "taracert"]
 	path = taracert
-	url = git@github.com:taradix/taracert.git
+	url = https://github.com/taradix/taracert.git
