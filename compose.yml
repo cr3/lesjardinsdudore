@@ -122,7 +122,7 @@ services:
     volumes:
       - pihole-etc:/etc/pihole
     environment:
-      TZ: ${TZ}
+      TZ: ${TZ:-UTC}
       FTLCONF_webserver_api_password: ${PI_HOLE_PASS}
       FTLCONF_dns_upstreams: unbound#53
       FTLCONF_dns_listeningMode: ALL
