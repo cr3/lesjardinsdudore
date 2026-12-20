@@ -45,6 +45,3 @@ services:
 
   samba:
     build: samba
-
-  unbound:
-    build: unbound

@@ -1,4 +1,3 @@
-
 name: lesjardinsdudore
 include:
   - path: ./taracert/compose.yml
@@ -51,14 +50,14 @@ services:
   nginx:
     image: nginx:1.31.11-alpine
     depends_on:
-      certbot:
-        condition: service_healthy
-      frontend:
-        condition: service_started
       api:
         condition: service_healthy
       biodynamics:
         condition: service_healthy
+      certbot:
+        condition: service_healthy
+      frontend:
+        condition: service_started
       permaculture:
         condition: service_healthy
     volumes:
@@ -72,7 +71,6 @@ services:
       NGINX_TRUSTED_PROXIES: ${NGINX_TRUSTED_PROXIES:-}
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
         aliases:
           - lesjardinsdudore-nginx
     restart: always
@@ -114,26 +112,6 @@ services:
       permaculture ingest
     restart: "no"
 
-  pihole:
-    image: pihole/pihole:2026.11.0
-    depends_on:
-      unbound:
-        condition: service_healthy
-    volumes:
-      - pihole-etc:/etc/pihole
-    environment:
-      TZ: ${TZ:-UTC}
-      FTLCONF_webserver_api_password: ${PI_HOLE_PASS}
-      FTLCONF_dns_upstreams: unbound#53
-      FTLCONF_dns_listeningMode: ALL
-    ports:
-      - '${DNS_PORT:-53}:53/tcp'
-      - '${DNS_PORT:-53}:53/udp'
-      - '${PI_HOLE_PORT:-8888}:80/tcp'
-    restart: always
-    dns:
-      - ${IPV4_NETWORK:-172.22.1}.254
-
   samba:
     image: ghcr.io/cr3/lesjardinsdudore-samba:${IMAGE_TAG:-dev}
     volumes:
@@ -152,31 +130,12 @@ services:
     network_mode: "host"
     restart: always
 
-  unbound:
-    image: ghcr.io/cr3/lesjardinsdudore-unbound:${IMAGE_TAG:-dev}
-    volumes:
-      - ./unbound/unbound.conf:/etc/unbound/unbound.conf:ro,Z
-    networks:
-      default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.254
-        aliases:
-          - lesjardinsdudore-unbound
-    restart: always
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
-
 networks:
   default:
     driver: bridge
-    ipam:
-      driver: default
-      config:
-        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
 
 volumes:
   permaculture-storage:
-  pihole-etc:
 
 secrets:
   nc_password:
