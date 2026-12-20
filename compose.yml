@@ -1,9 +1,17 @@
-name: lesjardinsdudore
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env. The submodules' Dockerfiles can't carry the label that links the
+# ghcr package to this repository, so the builds add it.
+x-source-label: &source-label
+  org.opencontainers.image.source: https://github.com/cr3/lesjardinsdudore
+name: lesjardinsdudore-dev
+
 include:
   - path: ./taracert/compose.yml
 services:
   api:
     image: ghcr.io/cr3/lesjardinsdudore-backend:${IMAGE_TAG:-dev}
+    build: backend
     environment:
       INVENTORY_URL: ${INVENTORY_URL}
     networks:
@@ -22,6 +30,9 @@ services:
 
   biodynamics:
     image: ghcr.io/cr3/lesjardinsdudore-biodynamics:${IMAGE_TAG:-dev}
+    build:
+      context: biodynamics
+      labels: *source-label
     networks:
       default:
         aliases:
@@ -38,6 +49,10 @@ services:
 
   frontend:
     image: ghcr.io/cr3/lesjardinsdudore-frontend:${IMAGE_TAG:-dev}
+    build:
+      context: frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
     depends_on:
       api:
         condition: service_healthy
@@ -77,6 +92,9 @@ services:
 
   permaculture:
     image: ghcr.io/cr3/lesjardinsdudore-permaculture:${IMAGE_TAG:-dev}
+    build:
+      context: permaculture
+      labels: *source-label
     volumes:
       - permaculture-storage:/storage
     environment:
@@ -98,22 +116,30 @@ services:
 
   permaculture-init:
     image: ghcr.io/cr3/lesjardinsdudore-permaculture:${IMAGE_TAG:-dev}
+    build:
+      context: permaculture
+      labels: *source-label
     volumes:
       - permaculture-storage:/storage
+      - ${PERMACULTURE_LOCAL_FILE:-/dev/null}:/local/plants.json:ro
     secrets:
       - nc_password
     environment:
       PERMACULTURE_DATABASE: /storage/permaculture.db
       PERMACULTURE_STORAGE: /storage
+      # Regex on the ingestors to run, all by default.
+      PERMACULTURE_INGESTOR: ${PERMACULTURE_INGESTOR:-}
+      PERMACULTURE_LOCAL_PATH: ${PERMACULTURE_LOCAL_FILE:+/local/plants.json}
       PERMACULTURE_NC_USERNAME: ${NC_USERNAME}
       PERMACULTURE_NC_PASSWORD_FILE: /run/secrets/nc_password
       PERMACULTURE_PFAF_FILE: ${PFAF_FILE}
     command: >
-      permaculture ingest
+      sh -c "permaculture ingest && echo Ready"
     restart: "no"
 
   samba:
     image: ghcr.io/cr3/lesjardinsdudore-samba:${IMAGE_TAG:-dev}
+    build: samba
     volumes:
       - ./data:/data
       - ./samba/smb.conf:/etc/samba/smb.conf:ro

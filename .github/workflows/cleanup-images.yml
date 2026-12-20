@@ -20,7 +20,7 @@ jobs:
       contents: read
       packages: write
     env:
-      COMPOSE_FILE: compose.yml:compose.test.yml:compose.dev.yml
+      COMPOSE_FILE: compose.yml
     steps:
       - name: Check out
         uses: actions/checkout@v7
