@@ -50,7 +50,7 @@ deploy: $(TARAMATIC)
 	@echo "==> Pulling images..."
 	@docker compose pull --quiet
 	@echo "==> Recreating changed services..."
-	@$(TARAMATIC) deploy --detach --remove-orphans --wait
+	@$(TARAMATIC) deploy --detach --remove-orphans --wait --no-build
 	@echo "==> Removing unused images older than a week..."
 	@docker image prune --all --force --filter "until=168h"
 	@echo "==> Deployment complete!"
