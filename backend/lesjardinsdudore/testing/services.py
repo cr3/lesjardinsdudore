@@ -5,7 +5,6 @@ from functools import partial
 
 import pytest
 from pytest_xdocker.compose import ComposeServer
-from pytest_xdocker.network import get_open_subnet
 
 from lesjardinsdudore.http import HTTPSession
 
@@ -17,8 +16,6 @@ def env_vars():
         "CERT_SELF_SIGNED": "1",
         "NC_PASSWORD": "test",
         "SERVER_HOSTNAME": "localhost",
-        # A subnet of its own, so the tests don't clash with other stacks.
-        "IPV4_NETWORK": str(get_open_subnet(network="lesjardinsdudore-test_default").network_address).rsplit(".", 1)[0],
     }
 
 
