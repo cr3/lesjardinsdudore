@@ -4,18 +4,21 @@ import os
 from functools import partial
 
 import pytest
-from pytest_xdocker.compose import ComposeServer
+from pytest_xdocker.compose import ComposeServer, PullPolicy
 
 from lesjardinsdudore.http import HTTPSession
 
 
 @pytest.fixture(scope="session")
-def env_vars():
+def env_vars(request):
     """Environment variables for the services."""
+    root = request.config.rootpath.parent
     return {
         "CERT_SELF_SIGNED": "1",
         "NC_PASSWORD": "test",
         "SERVER_HOSTNAME": "localhost",
+        "PERMACULTURE_INGESTOR": "local",
+        "PERMACULTURE_LOCAL_FILE": str(root / "permaculture/tests/integration/fixtures/plants.json"),
     }
 
 
@@ -25,7 +28,7 @@ def env_file(env_vars, request):
 
     Cached for troubleshooting purposes.
     """
-    env_file = request.config.cache.makedir("compose") / "env"
+    env_file = request.config.cache.makedir("lesjardinsdudore") / "env"
     with env_file.open("w") as f:
         for k, v in env_vars.items():
             f.write(f"{k}={v}\n")
@@ -33,21 +36,16 @@ def env_file(env_vars, request):
     return env_file
 
 
-def compose_files(root, env=os.environ):
-    """Compose files to build from source, or for the prebuilt images tagged IMAGE_TAG."""
-    names = ["compose.yml", "compose.test.yml"]
-    if not env.get("IMAGE_TAG"):
-        names.append("compose.dev.yml")
-    return [root / name for name in names]
-
-
 @pytest.fixture(scope="session")
 def compose_server(env_file, process, request):
     """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
+    image_tag = os.environ.get("IMAGE_TAG")
     return partial(
         ComposeServer,
         env_file=env_file,
-        compose_files=compose_files(request.config.rootpath.parent),
+        compose_files=[request.config.rootpath.parent / "compose.yml"],
+        build=not image_tag,
+        pull=PullPolicy.MISSING if image_tag else None,
         process=process,
     )
 
