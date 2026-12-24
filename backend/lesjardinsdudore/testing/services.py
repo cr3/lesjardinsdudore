@@ -10,10 +10,11 @@ from lesjardinsdudore.http import HTTPSession
 
 
 @pytest.fixture(scope="session")
-def env_vars(request):
+def env_vars(compose_project_name, request):
     """Environment variables for the services."""
     root = request.config.rootpath.parent
     return {
+        "COMPOSE_PROJECT_NAME": compose_project_name,
         "CERT_SELF_SIGNED": "1",
         "NC_PASSWORD": "test",
         "SERVER_HOSTNAME": "localhost",
